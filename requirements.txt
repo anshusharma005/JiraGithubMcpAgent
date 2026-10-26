@@ -1,0 +1,11 @@
+mcp
+langgraph
+langchain
+langchain-mcp-adapters
+langchain_community
+langchain-google-genai
+jira
+PyGithub
+gitpython
+python-dotenv
+pydantic
