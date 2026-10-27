@@ -16,6 +16,7 @@ def _get_jira_client() -> JIRA:
 
     return JIRA(server=base_url, basic_auth=(email, api_token))
 
+
 @tool
 def create_ticket(
     project_key: str,
@@ -153,5 +154,25 @@ def update_ticket(ticket_id: str, summary: str = None, description: str = None) 
     return {"success": True, "message": f"Ticket {ticket_id} updated successfully"}
 
 
+@tool
+def add_comment(ticket_id: str, comment: str) -> dict:
+    """Add a comment to a Jira issue by key."""
+    ticket_id = ticket_id.strip().upper()
+    if not ticket_id:
+        return {"success": False, "error": "Ticket ID cannot be empty"}
+    if not comment:
+        return {"success": False, "error": "Comment cannot be empty"}
+
+    try:
+        client = _get_jira_client()
+        client.add_comment(ticket_id, comment)
+    except JIRAError as e:
+        return {"success": False, "error": f"Jira error {e.status_code}: {e.text}"}
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+    return {"success": True, "message": f"Comment added to ticket {ticket_id}"}
+
+
 def get_jira_tools() -> list:
-    return [get_ticket, search_tickets, update_ticket, create_ticket]
+    return [get_ticket, search_tickets, update_ticket, create_ticket, add_comment]
